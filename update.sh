@@ -61,6 +61,43 @@ for subdir in rust-modern clang-modern go-modern; do
 done
 date
 
+# The modern FIDL host tools -- fidlc, fidlgen_hlcpp and fidlgen_rust -- are
+# built from an F6 checkout and have no CIPD package, so they ride in their own
+# tarball alongside the buildtools one.
+#
+# They cannot go under .modern either: `cipd ensure' owns that root and deletes
+# whatever modern.ensure does not name.  Extract at the top level and symlink
+# into place instead, which keeps the GN path
+# //buildtools/${host_platform}/fidl-modern working.
+#
+# An already-extracted fidl-modern is left alone and never re-downloaded, so a
+# host that builds the three tools itself can drop them in and skip ${base_url}
+# entirely.
+readonly FIDL_MODERN_DIR="${BUILDTOOLS_DIR}/fidl-modern"
+if [[ -d "${FIDL_MODERN_DIR}" ]]; then
+  echo "fidl-modern already extracted."
+else
+  pushd ${BUILDTOOLS_DIR} > /dev/null
+  fidl_tarball="fidl-modern-linux-x64.tar.gz"
+  if [[ ! -f "${fidl_tarball}" ]]; then
+    echo "Downloading ${fidl_tarball} ..."
+
+    wget "${base_url}/${fidl_tarball}"
+    wget "${base_url}/${fidl_tarball}.sha1sum"
+    sha1sum -c ${fidl_tarball}.sha1sum
+  else
+    echo "${fidl_tarball} already downloaded."
+  fi
+
+  echo "Extracting ${fidl_tarball} ..."
+  tar xf ${fidl_tarball}
+  echo -e "\nDone."
+
+  popd > /dev/null
+fi
+ln -sfn "../fidl-modern" "${BUILDTOOLS_DIR}/${BUILDTOOLS_PLATFORM}/fidl-modern"
+date
+
 ###############################################################################
 # From zircon/scripts/download-toolchain
 ###############################################################################

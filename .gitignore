@@ -3,6 +3,7 @@
 /.modern/
 /.versions
 /cmake
+/fidl-modern/
 /gdb
 /linux-x64/
 /linux64/bootserver
@@ -57,3 +58,5 @@
 *.DS_Store
 buildtools-linux-x64.tar.gz
 buildtools-linux-x64.tar.gz.sha1sum
+fidl-modern-linux-x64.tar.gz
+fidl-modern-linux-x64.tar.gz.sha1sum
