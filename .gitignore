@@ -1,5 +1,6 @@
 /.cipd_client
 /.cipd_client_cache
+/.modern/
 /.versions
 /cmake
 /gdb
