@@ -44,20 +44,35 @@ readonly CLIENT="${SCRIPT_DIR}/.cipd_client"
 
 readonly USER_AGENT="buildtools/$(git -C ${SCRIPT_DIR} rev-parse HEAD 2>/dev/null || echo "???")"
 
-if [[ ! -e "${CLIENT}" ]]; then
-  echo "Bootstrapping cipd client for ${HOST_PLATFORM}-${HOST_ARCH}..."
-  CLIENT_TMP="$(mktemp -p "${SCRIPT_DIR}" 2>/dev/null || mktemp "${SCRIPT_DIR}/.cipd_client.XXXXXXX")"
-  if hash curl 2> /dev/null ; then
-    curl -f --progress-bar "${URL}" -A "${USER_AGENT}"  -L -o "${CLIENT_TMP}"
-    chmod +x "${CLIENT_TMP}"
-  else
+# Download a fresh cipd client binary for ${CIPD_CLIENT_VERSION} directly from the
+# version URL. This does not depend on any existing ${CLIENT}, so it works both for
+# the initial bootstrap and to recover when an out-of-date on-disk client cannot
+# self-update to a newly pinned version.
+bootstrap_cipd_client() {
+  echo "Bootstrapping cipd client for ${HOST_PLATFORM}-${HOST_ARCH} (${CIPD_CLIENT_VERSION})..." 1>&2
+  if ! hash curl 2> /dev/null ; then
     echo "The \`curl\` command is missing, download ${URL} as ${CLIENT}, and then re-run this command" 1>&2
     exit 1
   fi
+  CLIENT_TMP="$(mktemp -p "${SCRIPT_DIR}" 2>/dev/null || mktemp "${SCRIPT_DIR}/.cipd_client.XXXXXXX")"
+  curl -f --progress-bar "${URL}" -A "${USER_AGENT}" -L -o "${CLIENT_TMP}"
+  chmod +x "${CLIENT_TMP}"
   mv "${CLIENT_TMP}" "${CLIENT}"
+}
+
+if [[ ! -e "${CLIENT}" ]]; then
+  bootstrap_cipd_client
 fi
 
 export CIPD_HTTP_USER_AGENT_PREFIX="${USER_AGENT}"
+# selfupdate is a no-op when the client already matches .cipd_version, and updates
+# it when the pin is bumped. If it fails -- which happens when .cipd_version was
+# bumped to a version the on-disk binary is too old to fetch (it cannot parse the
+# newer instance-id format the backend returns) -- detect that and re-bootstrap a
+# fresh client directly, then retry.
+if ! "${CLIENT}" selfupdate -version "${CIPD_CLIENT_VERSION}" 2> /dev/null ; then
+  bootstrap_cipd_client
+fi
 if ! "${CLIENT}" selfupdate -version "${CIPD_CLIENT_VERSION}" ; then
   echo -n "[31;1mselfupdate failed:[0;1m " 1>&2
   echo "run \`CIPD_HTTP_USER_AGENT_PREFIX=${USER_AGENT}/manual ${CLIENT} selfupdate -version '${CIPD_CLIENT_VERSION}'\` to diagnose" 1>&2
