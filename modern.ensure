@@ -1,0 +1,39 @@
+# Copyright 2026 Open Trust Group. All rights reserved.
+# Use of this source code is governed by a BSD-style license that can be
+# found in the LICENSE file.
+
+# The modern host toolchains, kept out of the components tarball because they
+# are large and pinned in lockstep with the GN files named below.
+#
+# update.sh installs these into buildtools/.modern, not into
+# buildtools/linux-x64: `cipd ensure' owns its root exclusively and deletes
+# whatever its ensure file does not name, which would take the tarball's own
+# tools with it.  The subdirectories are then symlinked into linux-x64.
+#
+# linux-x64 host only.
+
+$VerifiedPlatform linux-amd64
+
+# Modern Rust toolchain (host + target std libs) for the ported modern crates
+# such as Fxfs. linux-x64 host only; keep the host and target/fuchsia instances
+# in sync with build/rust/modern_toolchain.gni.
+@Subdir rust-modern
+fuchsia/third_party/rust/host/linux-amd64                    cf4S8WqIuIzG2Dz5LKvxjk79OrXRzqf0btPWLUq7MBwC
+fuchsia/third_party/rust/target/fuchsia                      AVb8hyKI995YG3htgBeexSMaUPw_NLWFK4I5PTLtnggC
+fuchsia/third_party/rust/target/x86_64-unknown-linux-gnu     9xD9LsJhNP2hKovFko67xHPaHmuFVz4s49C_Sa6aj-QC
+fuchsia/third_party/rust/target/aarch64-unknown-linux-gnu    YD4O-caGTREdAgKd5dhi5z6z85z9HmW1kAupd7Tl3xAC
+fuchsia/third_party/rust/target/aarch64-apple-darwin         kWTJWmigD92IjE2qZ-9ApzLxCNz0wn393wqf1I9f-PQC
+fuchsia/third_party/rust/target/x86_64-apple-darwin          bVrMa7Z1de1bn2vmM8LUVR9Ovu3ZIUZYSU7LjB-kVRkC
+fuchsia/third_party/rust/target/riscv64gc-unknown-linux-gnu  BE712gotHvASC6QXAmHD1FEG-09BTPnCIgR-qCErn7kC
+fuchsia/third_party/rust/target/wasm32-unknown-unknown       OvR9WVwRTThTxlHFNVjrLD456ZYXDfBf7jbXv2-GKbIC
+
+# Modern clang toolchain for the ported modern crates such as Fxfs. linux-x64
+# host only; keep in sync with build/rust/modern_toolchain.gni.
+@Subdir clang-modern
+fuchsia/third_party/clang/linux-amd64                        OK_SEDKvq0UYv-R79oEeWcc3zd2zud7UQB23IxJkRdoC
+
+# Modern Go toolchain used to build the F6 fidlgen_rust host tool from source:
+# the tree's own Go predates //go:embed, which fidlgen_rust's codegen requires.
+# linux-x64 host only; keep in sync with build/go/go_modern.gni.
+@Subdir go-modern
+fuchsia/third_party/go/linux-amd64                           fq2_tI6WpmiNFA2-AdZKTLqMJhDSsBaRVuAUGKNH7cQC

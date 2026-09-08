@@ -40,6 +40,27 @@ date
 
 popd
 
+# The modern host toolchains are fetched from CIPD rather than carried in the
+# tarball: they are large and they are pinned in lockstep with the GN files
+# named in modern.ensure.
+#
+# They get their own CIPD root.  `cipd ensure' owns its root exclusively -- it
+# deletes anything there that its ensure file does not name -- so pointing it
+# at ${BUILDTOOLS_PLATFORM} would wipe every tool the tarball just unpacked,
+# leaving `gn: not found' as the only symptom.  Install into .modern instead
+# and symlink the three subdirectories into place, which keeps the GN paths
+# //buildtools/${host_platform}/{rust,clang,go}-modern working.
+#
+# This has to run after `tar xf` because the extraction directory is removed
+# above.
+echo "Fetching the modern host toolchains ..."
+readonly MODERN_ROOT="${BUILDTOOLS_DIR}/.modern"
+${SCRIPT_ROOT}/cipd ensure -ensure-file "${SCRIPT_ROOT}/modern.ensure" -root "${MODERN_ROOT}" -log-level warning
+for subdir in rust-modern clang-modern go-modern; do
+  ln -sfn "../.modern/${subdir}" "${BUILDTOOLS_DIR}/${BUILDTOOLS_PLATFORM}/${subdir}"
+done
+date
+
 ###############################################################################
 # From zircon/scripts/download-toolchain
 ###############################################################################
