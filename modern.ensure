@@ -37,3 +37,15 @@ fuchsia/third_party/clang/linux-amd64                        OK_SEDKvq0UYv-R79oE
 # linux-x64 host only; keep in sync with build/go/go_modern.gni.
 @Subdir go-modern
 fuchsia/third_party/go/linux-amd64                           fq2_tI6WpmiNFA2-AdZKTLqMJhDSsBaRVuAUGKNH7cQC
+
+# GN itself.  The tarball's gn (547759) predates GN's native Rust support: it
+# knows no rust_library or rust_proc_macro target type, so the generated crate
+# pool under //third_party/rust-crates does not parse at all.  update.sh
+# symlinks this over linux-x64/gn, so it is the meta-build tool for the whole
+# tree, not just the Rust parts.
+#
+# This is the same revision the OTG tree pins.  Two GN dialect changes come
+# with it: set_sources_assignment_filter() is gone, and a static_library's
+# sources are now type-checked.
+@Subdir gn-modern
+gn/gn/linux-amd64                                            git_revision:90294ccdcf9334ed25a76ac9b67689468e506342

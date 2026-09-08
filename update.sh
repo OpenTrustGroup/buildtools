@@ -59,6 +59,11 @@ ${SCRIPT_ROOT}/cipd ensure -ensure-file "${SCRIPT_ROOT}/modern.ensure" -root "${
 for subdir in rust-modern clang-modern go-modern; do
   ln -sfn "../.modern/${subdir}" "${BUILDTOOLS_DIR}/${BUILDTOOLS_PLATFORM}/${subdir}"
 done
+
+# GN comes from the same root, but it replaces the tarball's copy rather than
+# sitting beside it: the tarball's gn predates GN's native Rust support and
+# cannot parse the generated crate pool.  One meta-build tool for the tree.
+ln -sfn "../.modern/gn-modern/gn" "${BUILDTOOLS_DIR}/${BUILDTOOLS_PLATFORM}/gn"
 date
 
 # The modern FIDL host tools -- fidlc, fidlgen_hlcpp and fidlgen_rust -- are
